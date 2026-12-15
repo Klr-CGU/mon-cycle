@@ -83,7 +83,8 @@
     .btn-fermer { background: var(--theme); color: white; border: none; border-radius: 50%; width: 28px; height: 28px; font-weight: bold; cursor: pointer; }
   </style>
   <link rel="manifest" href="manifest.json">
-  <link rel="apple-touch-icon" href="icon.png">
+    <meta name="theme-color" id="meta-theme-color" content="#d88c9a">
+<link rel="apple-touch-icon" href="icon.png">
 </head>
 
 <body>
@@ -416,7 +417,7 @@ Je m'appelle <b>Claire</b>, je suis une femme de 42 ans, et un jour, j'en ai eu 
       if (db[k].flux === undefined) db[k].flux = 0;
     });
 
-        function appliquerTheme(idx) {
+    function appliquerTheme(idx) {
       themeActuel = idx;
       localStorage.setItem('mon_cycle_theme', idx);
       const t = THEMES[idx];
@@ -427,10 +428,17 @@ Je m'appelle <b>Claire</b>, je suis une femme de 42 ans, et un jour, j'en ai eu 
         document.documentElement.style.setProperty('--vert-clair', darkMode ? 'rgba(255,255,255,0.08)' : t.oc);
       }
       if (!darkMode && !accessMode) document.documentElement.style.setProperty('--theme-fond', t.f);
+
+      const metaTheme = document.getElementById('meta-theme-color');
+      if (metaTheme) {
+        metaTheme.setAttribute('content', accessMode ? '#ffffff' : (darkMode ? '#18191c' : t.f));
+      }
+
       document.getElementById('palette-themes').innerHTML = THEMES.map((th, i) => 
         `<span class="pastille-theme ${i === idx ? 'actif' : ''}" style="background:${th.p}" title="${th.nom}" onclick="appliquerTheme(${i})"></span>`
       ).join('');
     }
+
 
 
         function toggleDarkMode() {
