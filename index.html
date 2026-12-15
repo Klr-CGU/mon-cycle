@@ -248,19 +248,41 @@
   <div id="page-export" class="carte" style="display:none;">
     <button class="btn-icon" onclick="retourAccueil()" style="margin-bottom:12px;">⬅️ Retour au calendrier</button>
     <h2>📤 Exporter & Sauvegarder mes infos</h2>
-    <p style="font-size:0.82rem; color:var(--texte-sec);">Transférez votre fichier de sauvegarde par Bluetooth, e-mail, cloud personnel (Drive/Nextcloud) ou enregistrez-le sur votre appareil.</p>
 
-    <button class="btn-sec" style="width:100%; background:var(--theme); color:white; padding:12px; margin-bottom:10px;" onclick="partagerFichierMobile()">📲 Partager (Bluetooth, E-mail, Cloud...)</button>
-    
-    <div style="display:flex; gap:6px; margin-bottom:14px;">
-      <button class="btn-sec" onclick="exporterDonnees()">💾 Télécharger (.json)</button>
-      <button class="btn-sec" onclick="document.getElementById('import-file').click()">📂 Importer (.json)</button>
-      <input type="file" id="import-file" style="display:none" accept=".json" onchange="importerDonnees(event)">
+    <div class="stat-box" style="text-align:left; padding:10px; margin-bottom:12px;">
+      <span class="stat-lbl">Protection mémoire du téléphone :</span>
+      <span class="stat-val" id="statut-persistance" style="font-size:0.88rem;">Vérification...</span>
     </div>
 
+    <p style="font-size:0.82rem; color:var(--texte-sec); margin-bottom:10px;">
+      Choisissez une action ci-dessous (un récapitulatif explicatif s'affichera avant confirmation) :
+    </p>
+
+    <button class="btn-sec" style="width:100%; background:var(--theme); color:white; padding:12px; margin-bottom:8px;" onclick="confirmerActionExport('partage')">📤 Envoyer vers Files / Google Drive</button>
+    <button class="btn-sec" style="width:100%; padding:11px; margin-bottom:8px;" onclick="confirmerActionExport('json')">⬇️ Télécharger la sauvegarde (.json)</button>
+    <button class="btn-sec" style="width:100%; padding:11px; margin-bottom:8px;" onclick="confirmerActionExport('csv')">📊 Tableau Excel / Numbers (.csv)</button>
+    <button class="btn-sec" style="width:100%; padding:11px; margin-bottom:14px;" onclick="confirmerActionExport('import')">⬆️ Restaurer une sauvegarde (.json)</button>
+    <input type="file" id="import-file" style="display:none" accept=".json" onchange="importerDonnees(event)">
+
     <hr style="border:none; border-top:1px solid var(--bordure); margin:14px 0;">
-    <button class="btn-sec" style="width:100%; color:#c97b84;" onclick="reinitialiserTout()">🗑️ Tout effacer (Remise à zéro)</button>
+    <button class="btn-sec" style="width:100%; color:#c97b84;" onclick="confirmerActionExport('reset')">🗑️ Tout effacer (Remise à zéro)</button>
   </div>
+
+  <!-- Pop-up de confirmation explicative avant chaque action d'export/import -->
+  <div class="modal-overlay" id="modal-confirm-export" onclick="if(event.target===this) fermerModalConfirm()">
+    <div class="modal-box" style="max-width:360px;">
+      <div class="modal-top">
+        <h2 id="titre-confirm-export" style="margin:0;">Confirmer l'action</h2>
+        <button class="btn-fermer" onclick="fermerModalConfirm()">✕</button>
+      </div>
+      <div id="texte-confirm-export" style="font-size:0.88rem; line-height:1.5; margin-bottom:16px; white-space:pre-line; color:var(--texte);"></div>
+      <div style="display:flex; gap:8px;">
+        <button class="btn-sec" onclick="fermerModalConfirm()">Non, annuler</button>
+        <button class="btn-sec" id="btn-valider-confirm" style="background:var(--theme); color:white;">Oui, continuer</button>
+      </div>
+    </div>
+  </div>
+
 
   <!-- PAGE 3 : À PROPOS -->
   <div id="page-apropos" class="carte" style="display:none;">
@@ -643,9 +665,47 @@ Je m'appelle <b>Claire</b>, je suis une femme de 42 ans, et un jour, j'en ai eu 
       const f = e.target.files[0];
       if (!f) return;
       const r = new FileReader();
-      r.onload = ev => { try { db = JSON.parse(ev.target.result); sauverDB(); alert("Restauré !"); } catch { alert("Fichier invalide"); } };
+      r.onload = ev => {
+        try {
+          const dataImport = JSON.parse(ev.target.result);
+          if (dataImport && dataImport.cycles) {
+            db = dataImport.cycles;
+            if (dataImport.profil) {
+              profil = dataImport.profil;
+              localStorage.setItem('mon_cycle_profil', JSON.stringify(profil));
+            }
+            if (Array.isArray(dataImport.customSymptomes)) {
+              customSymptomes = dataImport.customSymptomes;
+              localStorage.setItem('mon_cycle_symptomes', JSON.stringify(customSymptomes));
+            }
+            if (Array.isArray(dataImport.customHumeurs)) {
+              customHumeurs = dataImport.customHumeurs;
+              localStorage.setItem('mon_cycle_humeurs', JSON.stringify(customHumeurs));
+            }
+            if (dataImport.prenom !== undefined) {
+              prenom = dataImport.prenom;
+              localStorage.setItem('mon_cycle_prenom', prenom);
+            }
+            if (dataImport.iconeTitre) {
+              iconeTitre = dataImport.iconeTitre;
+              localStorage.setItem('mon_cycle_icone', iconeTitre);
+            }
+            afficherTitre();
+            sauverDB();
+            alert("Sauvegarde complète restaurée avec succès !");
+          } else {
+            db = dataImport;
+            sauverDB();
+            alert("Données restaurées !");
+          }
+        } catch {
+          alert("Fichier invalide");
+        }
+      };
       r.readAsText(f);
+      e.target.value = '';
     }
+
 
     function reinitialiserTout() {
       if (confirm("⚠️ Voulez-vous vraiment effacer tout l'historique et remettre l'application à zéro ?")) {
@@ -782,28 +842,108 @@ Je m'appelle <b>Claire</b>, je suis une femme de 42 ans, et un jour, j'en ai eu 
     }
 
     function genererContenuSauvegarde() {
-      return JSON.stringify({ profil: profil, cycles: db }, null, 2);
+      return JSON.stringify({
+        version: 2,
+        dateExport: new Date().toISOString(),
+        profil: profil,
+        cycles: db,
+        customSymptomes: customSymptomes,
+        customHumeurs: customHumeurs,
+        prenom: prenom,
+        iconeTitre: iconeTitre
+      }, null, 2);
     }
+
+    let actionExportEnAttente = null;
+
+    function confirmerActionExport(type) {
+      const titreEl = document.getElementById('titre-confirm-export');
+      const texteEl = document.getElementById('texte-confirm-export');
+
+      if (type === 'partage') {
+        titreEl.innerText = "📤 Envoyer vers Files / Drive";
+        texteEl.innerText = "Cette action ouvre le menu de partage de votre téléphone pour enregistrer une copie complète (cycles, profil santé et préférences) :\n\n• Vers Files by Google : sauvegarde en interne sur la mémoire du téléphone (100 % hors cloud, à l'abri d'un nettoyage des cookies Chrome).\n• Vers Google Drive : sauvegarde externe sur votre espace cloud personnel.\n\nVoulez-vous continuer ?";
+        actionExportEnAttente = partagerFichierMobile;
+      } else if (type === 'json') {
+        titreEl.innerText = "⬇️ Télécharger la sauvegarde (.json)";
+        texteEl.innerText = "Un fichier technique complet (.json) va être enregistré directement dans le dossier « Téléchargements » de votre appareil.\n\nIl permet de tout restaurer en un clic en cas de nettoyage de Chrome ou de changement de téléphone.\n\nContinuer le téléchargement ?";
+        actionExportEnAttente = exporterDonnees;
+      } else if (type === 'csv') {
+        titreEl.innerText = "📊 Exporter en tableau (.csv)";
+        texteEl.innerText = "Vos jours enregistrés vont être convertis en fichier tableau (.csv) dans vos Téléchargements.\n\nVous pourrez l'ouvrir facilement avec Excel, Google Sheets ou Numbers pour consulter ou imprimer votre suivi.\n\nContinuer l'export ?";
+        actionExportEnAttente = exporterCSV;
+      } else if (type === 'import') {
+        titreEl.innerText = "⬆️ Restaurer une sauvegarde";
+        texteEl.innerText = "⚠️ Attention : cette action va remplacer les données actuellement enregistrées dans l'application par celles contenues dans votre fichier de sauvegarde (.json).\n\nVoulez-vous choisir le fichier à restaurer ?";
+        actionExportEnAttente = () => document.getElementById('import-file').click();
+      } else if (type === 'reset') {
+        titreEl.innerText = "🗑️ Tout effacer (Remise à zéro)";
+        texteEl.innerText = "⚠️ Attention : tout votre historique de cycles, vos symptômes et vos notes vont être définitivement supprimés de cet appareil.\n\nÊtes-vous sûre de vouloir tout effacer ?";
+        actionExportEnAttente = () => {
+          db = {};
+          localStorage.removeItem('mon_cycle_db');
+          rafraichirTout();
+          alert("Application remise à zéro.");
+        };
+      }
+
+      document.getElementById('modal-confirm-export').classList.add('ouvert');
+    }
+
+    function fermerModalConfirm() {
+      document.getElementById('modal-confirm-export').classList.remove('ouvert');
+      actionExportEnAttente = null;
+    }
+
+    document.getElementById('btn-valider-confirm').addEventListener('click', () => {
+      const fn = actionExportEnAttente;
+      fermerModalConfirm();
+      if (typeof fn === 'function') fn();
+    });
 
     function exporterDonnees() {
       const a = document.createElement("a");
       a.href = URL.createObjectURL(new Blob([genererContenuSauvegarde()], { type: "application/json" }));
-      a.download = `cycle_${formatDateISO(new Date())}.json`;
+      a.download = `mon_cycle_${formatDateISO(new Date())}.json`;
+      a.click();
+    }
+
+    function exporterCSV() {
+      const dates = Object.keys(db).sort();
+      if (dates.length === 0) { alert("Aucune donnée à exporter."); return; }
+      const entetes = ["Date", "Intensité du flux", "Symptômes", "Humeurs", "Note personnelle"];
+      const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+      const lignes = dates.map(iso => {
+        const j = db[iso];
+        return [
+          iso,
+          FLUX_NIVEAUX[j.flux || 0],
+          (j.symptomes || []).join(', '),
+          (j.humeurs || []).join(', '),
+          j.note || ''
+        ].map(esc).join(';');
+      });
+      const csv = '\uFEFF' + [entetes.join(';'), ...lignes].join('\r\n');
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
+      a.download = `mon_cycle_${formatDateISO(new Date())}.csv`;
       a.click();
     }
 
     async function partagerFichierMobile() {
-      const nomFichier = `cycle_${formatDateISO(new Date())}.json`;
+      const nomFichier = `mon_cycle_sauvegarde.json`;
       const fichier = new File([genererContenuSauvegarde()], nomFichier, { type: "application/json" });
       if (navigator.canShare && navigator.canShare({ files: [fichier] })) {
         try {
-          await navigator.share({ files: [fichier], title: "Sauvegarde Mon Cycle" });
-        } catch (err) {}
-      } else {
-        exporterDonnees();
-        alert("Le fichier a été téléchargé : vous pouvez maintenant l'envoyer par e-mail, Bluetooth ou sur votre serveur.");
+          await navigator.share({ files: [fichier], title: "Sauvegarde Mon Cycle Privé", text: "Fichier de sauvegarde de mon suivi de cycle" });
+          return;
+        } catch (err) {
+          if (err.name === 'AbortError') return;
+        }
       }
+      exporterDonnees();
     }
+
 
     async function partagerCodeSource() {
       const codeComplet = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
@@ -829,6 +969,24 @@ Je m'appelle <b>Claire</b>, je suis une femme de 42 ans, et un jour, j'en ai eu 
 
     appliquerTheme(themeActuel);
     rafraichirTout();
+	
+	    async function activerProtectionMemoire() {
+      const el = document.getElementById('statut-persistance');
+      if (!navigator.storage || !navigator.storage.persist) {
+        if (el) el.innerText = "Standard (navigateur)";
+        return;
+      }
+      const deja = await navigator.storage.persisted();
+      const ok = deja || await navigator.storage.persist();
+      if (el) {
+        el.innerText = ok
+          ? "🔒 Verrouillée (protégée contre le nettoyage auto)"
+          : "🔓 Standard (pensez à exporter régulièrement)";
+      }
+    }
+    activerProtectionMemoire();
+
+
     function toggleMenuOptions() {
       const t = document.getElementById('tiroir-options');
       t.style.display = t.style.display === 'flex' ? 'none' : 'flex';
