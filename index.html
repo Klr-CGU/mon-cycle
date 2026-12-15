@@ -120,33 +120,41 @@
     </div>
   </div>
 
-  <!-- Carte dynamique : Guide & Recommandations selon la phase du cycle -->
-  <div class="carte" id="carte-phase-guide" style="display:none;">
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-      <h2 id="phase-titre" style="margin:0;">🌱 Phase actuelle</h2>
-      <span id="phase-jours-badge" style="font-size:0.75rem; background:var(--theme-clair); color:var(--theme); padding:3px 8px; border-radius:12px; font-weight:bold;"></span>
-    </div>
-    <p id="phase-desc" style="font-size:0.86rem; line-height:1.45; margin:0 0 10px 0; color:var(--texte);"></p>
+  <!-- Menu déroulant : Infos & conseils selon la phase du cycle -->
+  <details class="carte" id="carte-phase-guide" style="display:none; padding: 12px 14px;">
+    <summary style="cursor: pointer; font-weight: bold; color: var(--theme); font-size: 0.98rem; list-style: none; display: flex; justify-content: space-between; align-items: center;">
+      <span>💡 Infos / conseils sur ta phase</span>
+      <span style="font-size: 0.8rem; color: var(--texte-sec);">▼ Afficher</span>
+    </summary>
 
-    <div style="background:var(--theme-fond); border:1px solid var(--bordure); border-radius:10px; padding:10px; margin-bottom:8px;">
-      <div style="font-size:0.84rem; font-weight:bold; color:var(--theme); margin-bottom:4px;">🥗 Repères nutritionnels</div>
-      <div id="phase-alim" style="font-size:0.83rem; line-height:1.45; color:var(--texte);"></div>
-    </div>
+    <div style="margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--bordure);">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <h2 id="phase-titre" style="margin:0; font-size: 1rem;">🌱 Phase actuelle</h2>
+        <span id="phase-jours-badge" style="font-size:0.75rem; background:var(--theme-clair); color:var(--theme); padding:3px 8px; border-radius:12px; font-weight:bold;"></span>
+      </div>
+      <p id="phase-desc" style="font-size:0.86rem; line-height:1.45; margin:0 0 10px 0; color:var(--texte);"></p>
 
-    <div style="background:var(--theme-fond); border:1px solid var(--bordure); border-radius:10px; padding:10px; margin-bottom:10px;">
-      <div style="font-size:0.84rem; font-weight:bold; color:var(--theme); margin-bottom:4px;">🧘‍♀️ Activités & Rythme</div>
-      <div id="phase-act" style="font-size:0.83rem; line-height:1.45; color:var(--texte);"></div>
-    </div>
+      <div style="background:var(--theme-fond); border:1px solid var(--bordure); border-radius:10px; padding:10px; margin-bottom:8px;">
+        <div style="font-size:0.84rem; font-weight:bold; color:var(--theme); margin-bottom:4px;">🥗 Repères nutritionnels</div>
+        <div id="phase-alim" style="font-size:0.83rem; line-height:1.45; color:var(--texte);"></div>
+      </div>
 
-    <div style="font-size:0.73rem; color:var(--texte-sec); line-height:1.4; border-top:1px solid var(--bordure); padding-top:8px;">
-      ℹ️ <i>Repères généraux de bien-être à adapter selon votre ressenti individuel et votre contraception.</i><br>
-      📚 <b>Sources :</b>
-      <a href="https://www.inserm.fr" target="_blank" rel="noopener noreferrer" style="color:var(--theme);">Inserm</a> •
-      <a href="https://www.ameli.fr/assure/sante/themes/regles-douloureuses" target="_blank" rel="noopener noreferrer" style="color:var(--theme);">Ameli.fr</a> •
-      <a href="https://anses.fr" target="_blank" rel="noopener noreferrer" style="color:var(--theme);">ANSES</a> •
-      <a href="https://cngof.fr/espace-grand-public/le-cycle-menstruel/" target="_blank" rel="noopener noreferrer" style="color:var(--theme);">CNGOF</a>
+      <div style="background:var(--theme-fond); border:1px solid var(--bordure); border-radius:10px; padding:10px; margin-bottom:10px;">
+        <div style="font-size:0.84rem; font-weight:bold; color:var(--theme); margin-bottom:4px;">🧘‍♀️ Activités & Rythme</div>
+        <div id="phase-act" style="font-size:0.83rem; line-height:1.45; color:var(--texte);"></div>
+      </div>
+
+      <div style="font-size:0.73rem; color:var(--texte-sec); line-height:1.4; border-top:1px solid var(--bordure); padding-top:8px;">
+        ℹ️ <i>Repères généraux de bien-être à adapter selon votre ressenti individuel et votre contraception.</i><br>
+        📚 <b>Sources :</b>
+        <a href="https://inserm.fr" target="_blank" rel="noopener noreferrer" style="color:var(--theme);">Inserm</a> •
+        <a href="https://ameli.fr" target="_blank" rel="noopener noreferrer" style="color:var(--theme);">Ameli.fr</a> •
+        <a href="https://anses.fr" target="_blank" rel="noopener noreferrer" style="color:var(--theme);">ANSES</a> •
+        <a href="https://cngof.fr" target="_blank" rel="noopener noreferrer" style="color:var(--theme);">CNGOF</a>
+      </div>
     </div>
-  </div>
+  </details>
+
 
 
   <div class="carte">
