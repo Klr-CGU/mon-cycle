@@ -848,7 +848,6 @@ mettreAJourGuidePhase(analyse);
         texte += `Vous êtes actuellement en ${pTitre}. ${pDesc} Côté alimentation : ${pAlim} Côté activités : ${pAct} `;
       }
 
-      const enonce = new SpeechSynthesisUtterance(texte);
 
       const enonce = new SpeechSynthesisUtterance(texte);
       enonce.lang = 'fr-FR';
