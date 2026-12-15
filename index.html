@@ -431,7 +431,7 @@ Je m'appelle <b>Claire</b>, je suis une femme de 42 ans, et un jour, j'en ai eu 
 
       const metaTheme = document.getElementById('meta-theme-color');
       if (metaTheme) {
-       metaTheme.setAttribute('content', accessMode ? '#ffffff' : (darkMode ? '#18191c' : t.p));
+metaTheme.setAttribute('content', accessMode ? '#ffffff' : t.p);
       }
 
       document.getElementById('palette-themes').innerHTML = THEMES.map((th, i) => 
