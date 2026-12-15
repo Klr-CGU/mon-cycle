@@ -119,6 +119,35 @@
     </div>
   </div>
 
+  <!-- Carte dynamique : Guide & Recommandations selon la phase du cycle -->
+  <div class="carte" id="carte-phase-guide" style="display:none;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+      <h2 id="phase-titre" style="margin:0;">🌱 Phase actuelle</h2>
+      <span id="phase-jours-badge" style="font-size:0.75rem; background:var(--theme-clair); color:var(--theme); padding:3px 8px; border-radius:12px; font-weight:bold;"></span>
+    </div>
+    <p id="phase-desc" style="font-size:0.86rem; line-height:1.45; margin:0 0 10px 0; color:var(--texte);"></p>
+
+    <div style="background:var(--theme-fond); border:1px solid var(--bordure); border-radius:10px; padding:10px; margin-bottom:8px;">
+      <div style="font-size:0.84rem; font-weight:bold; color:var(--theme); margin-bottom:4px;">🥗 Repères nutritionnels</div>
+      <div id="phase-alim" style="font-size:0.83rem; line-height:1.45; color:var(--texte);"></div>
+    </div>
+
+    <div style="background:var(--theme-fond); border:1px solid var(--bordure); border-radius:10px; padding:10px; margin-bottom:10px;">
+      <div style="font-size:0.84rem; font-weight:bold; color:var(--theme); margin-bottom:4px;">🧘‍♀️ Activités & Rythme</div>
+      <div id="phase-act" style="font-size:0.83rem; line-height:1.45; color:var(--texte);"></div>
+    </div>
+
+    <div style="font-size:0.73rem; color:var(--texte-sec); line-height:1.4; border-top:1px solid var(--bordure); padding-top:8px;">
+      ℹ️ <i>Repères généraux de bien-être à adapter selon votre ressenti individuel et votre contraception.</i><br>
+      📚 <b>Sources :</b>
+      <a href="https://www.inserm.fr" target="_blank" rel="noopener noreferrer" style="color:var(--theme);">Inserm</a> •
+      <a href="https://www.ameli.fr/assure/sante/themes/regles-douloureuses" target="_blank" rel="noopener noreferrer" style="color:var(--theme);">Ameli.fr</a> •
+      <a href="https://anses.fr" target="_blank" rel="noopener noreferrer" style="color:var(--theme);">ANSES</a> •
+      <a href="https://cngof.fr/espace-grand-public/le-cycle-menstruel/" target="_blank" rel="noopener noreferrer" style="color:var(--theme);">CNGOF</a>
+    </div>
+  </div>
+
+
   <div class="carte">
     <div class="cal-header">
       <button onclick="changerMois(-1)">◀</button>
@@ -611,6 +640,70 @@ Je m'appelle <b>Claire</b>, je suis une femme de 42 ans, et un jour, j'en ai eu 
       ).join('');
     }
 
+    const PHASES_INFO = {
+      menstruelle: {
+        titre: "🩸 Phase menstruelle (Règles)",
+        badge: "Jours 1 à 5 env.",
+        desc: "La chute des œstrogènes et de la progestérone déclenche l'évacuation de la muqueuse utérine. Une fatigue passagère ou des crampes liées aux prostaglandines sont fréquentes.",
+        alim: "Privilégiez les apports en fer (lentilles, pois chiches, viande maigre, épinards) associés à la vitamine C (kiwi, agrumes, poivron) pour faciliter son absorption, ainsi que les oméga-3 (sardines, maquereau, noix) aux effets anti-inflammatoires. Limitez thé et café juste autour des repas (ils freinent l'absorption du fer).",
+        act: "Écoutez votre besoin de récupération : marche douce, étirements légers, yoga restauratif, chaleur sur le bas-ventre (bouillotte) et sommeil réparateur."
+      },
+      folliculaire: {
+        titre: "🌱 Phase folliculaire",
+        badge: "Après les règles → Ovulation",
+        desc: "Sous l'impulsion de la FSH, un follicule ovarien mûrit et la sécrétion d'œstrogènes remonte progressivement, régénérant l'endomètre. L'énergie physique et mentale augmente souvent.",
+        alim: "Misez sur des repas frais et équilibrés : protéines variées (œufs, légumineuses, volaille, tofu), légumes verts et crucifères (brocoli, radis), et céréales complètes (quinoa, avoine, sarrasin) pour une énergie stable.",
+        act: "Période propice aux activités dynamiques (course, vélo, renforcement musculaire, natation) ainsi qu'aux projets demandant concentration, créativité ou apprentissage."
+      },
+      ovulatoire: {
+        titre: "☀️ Phase ovulatoire",
+        badge: "Autour de J14 (variable)",
+        desc: "Le pic d'œstrogènes déclenche une hausse rapide de l'hormone lutéinisante (LH), libérant l'ovule. C'est généralement le moment où le tonus et la sociabilité sont à leur maximum.",
+        alim: "Favorisez les aliments riches en antioxydants et vitamines (fruits rouges, légumes colorés, amandes, graines de courge riches en zinc) et maintenez une bonne hydratation (1,5 à 2 L d'eau par jour).",
+        act: "Idéal pour les sports d'endurance ou collectifs, les sorties, les échanges sociaux et les activités qui demandent de l'élan."
+      },
+      luteale: {
+        titre: "🌙 Phase lutéale (Prémenstruelle)",
+        badge: "Après l'ovulation → Règles",
+        desc: "Le corps jaune sécrète de la progestérone pour préparer l'utérus. En fin de phase, la baisse hormonale peut entraîner fatigue, irritabilité ou sensibilité (syndrome prémenstruel).",
+        alim: "Privilégiez le magnésium (chocolat noir ≥ 70 %, amandes, bananes, céréales complètes), la vitamine B6 et les glucides complexes pour stabiliser la glycémie et limiter les fringales ou la rétention d'eau (modérez le sel et les sucres raffinés).",
+        act: "Privilégiez les rythmes apaisants et réguliers : marche en plein air, Pilates, natation tranquille, lecture, écriture et coucher à heure régulière."
+      }
+    };
+
+    function determinerPhaseActuelle(jourCycle, dureeMoyenne) {
+      const jourOvuEstime = Math.max(10, dureeMoyenne - 14);
+      if (jourCycle <= 5) return PHASES_INFO.menstruelle;
+      if (jourCycle < jourOvuEstime - 1) return PHASES_INFO.folliculaire;
+      if (jourCycle <= jourOvuEstime + 1) return PHASES_INFO.ovulatoire;
+      return PHASES_INFO.luteale;
+    }
+
+    function mettreAJourGuidePhase(analyse) {
+      const carte = document.getElementById('carte-phase-guide');
+      if (!analyse.dernierDebut) {
+        carte.style.display = 'none';
+        return;
+      }
+      const diff = Math.floor((new Date(formatDateISO(new Date())) - new Date(analyse.dernierDebut)) / 86400000) + 1;
+      if (diff <= 0) {
+        carte.style.display = 'none';
+        return;
+      }
+
+      // Ramène le jour dans la longueur du cycle moyen si les règles suivantes ne sont pas encore saisies
+      const jourDansCycle = ((diff - 1) % analyse.moyenne) + 1;
+      const phase = determinerPhaseActuelle(jourDansCycle, analyse.moyenne);
+
+      document.getElementById('phase-titre').innerText = phase.titre;
+      document.getElementById('phase-jours-badge').innerText = phase.badge;
+      document.getElementById('phase-desc').innerText = phase.desc;
+      document.getElementById('phase-alim').innerText = phase.alim;
+      document.getElementById('phase-act').innerText = phase.act;
+      carte.style.display = 'block';
+    }
+
+
     function rafraichirTout() {
       const analyse = analyserCycles();
       const prev = calculerPrevisions(analyse);
@@ -625,6 +718,7 @@ Je m'appelle <b>Claire</b>, je suis une femme de 42 ans, et un jour, j'en ai eu 
       } else {
         banner.innerText = "Bienvenue ! Cliquez sur une date pour commencer";
       }
+mettreAJourGuidePhase(analyse);
 
       dessinerCalendrier(prev);
 
@@ -744,6 +838,17 @@ Je m'appelle <b>Claire</b>, je suis une femme de 42 ans, et un jour, j'en ai eu 
       if (data.humeurs.length > 0) texte += `Humeurs : ${data.humeurs.map(h => h.replace(/[^\w\sÀ-ÿ+-]/g, '').trim()).join(', ')}. `;
       if (data.note && data.note.trim() !== "") texte += `Note personnelle : ${data.note}. `;
       if (data.flux === 0 && data.symptomes.length === 0 && data.humeurs.length === 0 && !data.note) texte += `aucune donnée enregistrée ce jour.`;
+
+      const cartePhase = document.getElementById('carte-phase-guide');
+      if (cartePhase && cartePhase.style.display !== 'none') {
+        const pTitre = document.getElementById('phase-titre').innerText.replace(/[^\w\sÀ-ÿ()'-]/g, '').trim();
+        const pDesc = document.getElementById('phase-desc').innerText;
+        const pAlim = document.getElementById('phase-alim').innerText;
+        const pAct = document.getElementById('phase-act').innerText;
+        texte += `Vous êtes actuellement en ${pTitre}. ${pDesc} Côté alimentation : ${pAlim} Côté activités : ${pAct} `;
+      }
+
+      const enonce = new SpeechSynthesisUtterance(texte);
 
       const enonce = new SpeechSynthesisUtterance(texte);
       enonce.lang = 'fr-FR';
