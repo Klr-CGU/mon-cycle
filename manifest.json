@@ -4,12 +4,13 @@
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#ffffff",
+  "theme_color": "#d88c9a",
   "icons": [
     {
-      "src": "./icon.png",
+      "src": "./cycle-icon.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "maskable"
+      "purpose": "any maskable"
     }
   ]
 }
