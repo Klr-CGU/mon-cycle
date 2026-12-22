@@ -13,7 +13,8 @@
   <meta name="theme-color" id="meta-theme-color" content="#d88c9a">
   <link rel="icon" type="image/png" href="cycle-icon.png">
   <link rel="apple-touch-icon" href="cycle-icon.png">
-  <link rel="stylesheet" href="style.css?v=2">
+  
+  <link rel="stylesheet" href="style.css?v=3">
   
 </head>
 
@@ -80,7 +81,7 @@
     <div class="stats">
       <div class="stat-box"><span class="stat-val" id="stat-moyenne">28 j</span><span class="stat-lbl">Cycle moyen</span></div>
       <div class="stat-box"><span class="stat-val" id="stat-prochaines">--/--</span><span class="stat-lbl">Prochaines règles</span></div>
-      <div class="stat-box" style="background: var(--vert-clair);"><span class="stat-val" id="stat-ovulation" style="color: var(--vert);">--/--</span><span class="stat-lbl">Ovulation</span></div>
+      <div class="stat-box"><span class="stat-val" id="stat-ovulation">--/--</span><span class="stat-lbl">Ovulation</span></div>
     </div>
   </div>
 
@@ -123,18 +124,21 @@
 
   <div class="carte">
     <div class="cal-header">
-      <button onclick="changerMois(-1)">◀</button>
+      <button type="button" onclick="changerMois(-1)">◀</button>
       <span id="mois-titre"></span>
-      <button onclick="allerAujourdhui()">Aujourd'hui</button>
-      <button onclick="changerMois(1)">▶</button>
+      <button type="button" onclick="allerAujourdhui()">Aujourd'hui</button>
+      <button type="button" onclick="changerMois(1)">▶</button>
+    </div>
+    <div style="text-align:right; margin-bottom:6px;">
+      <button type="button" class="btn-icon" id="btn-toggle-fertilite" onclick="toggleFertilite()" style="font-size:0.75rem; padding:4px 9px;">🌿 Fertilité : affichée</button>
     </div>
     <div class="cal-grid" id="cal-jours-noms"></div>
     <div class="cal-grid" id="cal-grille"></div>
     <div class="legende">
       <span><i class="leg-pastille" style="background:var(--theme)"></i>Règles</span>
-      <span><i class="leg-pastille" style="background:var(--theme-clair); border:1px dashed var(--theme)"></i>Prévision</span>
-      <span><i class="leg-pastille" style="background:var(--vert-clair)"></i>Fertile</span>
-      <span><i class="leg-pastille" style="background:var(--vert)"></i>Ovulation</span>
+      <span><i class="leg-pastille" style="background:var(--theme-clair); border:1.5px dashed var(--theme)"></i>Prévision</span>
+      <span><svg class="feuille-fertile" style="vertical-align:-1px; margin-right:3px;" viewBox="0 0 24 24"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/></svg>Fertile</span>
+      <span><i class="leg-pastille" style="border:2px solid var(--theme); border-radius:50%"></i>Ovulation</span>
       <span>🌕 Pleine lune</span>
     </div>
   </div>
@@ -377,7 +381,7 @@ Je m'appelle <b>Claire</b>, je suis une femme de 42 ans, et un jour, j'en ai eu 
     </div>
   </div>
 
-<script src="app.js?v=2"></script>
+<script src="app.js?v=3"></script>
 
 </body>
 </html>

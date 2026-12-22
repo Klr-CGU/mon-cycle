@@ -177,16 +177,34 @@ metaTheme.setAttribute('content', accessMode ? '#ffffff' : t.p);
         else if (prev.fertile.includes(iso)) cl.push("fertile");
         const dot = data && (data.symptomes.length || data.humeurs.length || data.note.trim()) ? '<span class="dot"></span>' : '';
         const lune = estPleineLuneFrance(annee, mois, j) ? '<span class="lune-icon" title="Pleine lune">🌕</span>' : '';
-        let gouttesHtml = '';
-        if (data && data.flux > 0) {
-          const svgGoutte = '<svg class="goutte-svg" viewBox="0 0 10 14"><path d="M5 0C5 0 0 6 0 9.5C0 12 2.2 14 5 14C7.8 14 10 12 10 9.5C10 6 5 0 5 0Z"/></svg>';
-          if (data.flux === 1) gouttesHtml = '<div class="flux-icons"><span class="spotting-dot"></span></div>';
-          else gouttesHtml = `<div class="flux-icons">${svgGoutte.repeat(data.flux - 1)}</div>`;
-        }
-        html += `<div class="${cl.join(' ')}" onclick="selectionnerJour('${iso}')">${lune}<span>${j}</span>${gouttesHtml}${dot}</div>`;
+             let indicateurHtml = '';
+     if (data && data.flux > 0) {
+       const svgGoutte = '<svg class="goutte-svg" viewBox="0 0 10 14"><path d="M5 0C5 0 0 6 0 9.5C0 12 2.2 14 5 14C7.8 14 10 12 10 9.5C10 6 5 0 5 0Z"/></svg>';
+       if (data.flux === 1) indicateurHtml = '<div class="flux-icons"><span class="spotting-dot"></span></div>';
+       else indicateurHtml = `<div class="flux-icons">${svgGoutte.repeat(data.flux - 1)}</div>`;
+     } else if (cl.includes('fertile')) {
+       indicateurHtml = `<svg class="feuille-fertile" viewBox="0 0 24 24"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/></svg>`;
+     }
+     html += `<div class="${cl.join(' ')}" onclick="selectionnerJour('${iso}')">${lune}<span>${j}</span>${indicateurHtml}${dot}</div>`;		
 }
-      document.getElementById('cal-grille').innerHTML = html;
+           document.getElementById('cal-grille').innerHTML = html;
+      appliquerEtatFertilite();
     }
+
+let afficherFertilite = localStorage.getItem('mon_cycle_fertilite') !== 'false';
+ function toggleFertilite() {
+   afficherFertilite = !afficherFertilite;
+   localStorage.setItem('mon_cycle_fertilite', afficherFertilite);
+   appliquerEtatFertilite();
+ }
+ function appliquerEtatFertilite() {
+   const grille = document.getElementById('cal-grille');
+   const btn = document.getElementById('btn-toggle-fertilite');
+   if (grille) grille.classList.toggle('masquer-fertilite', !afficherFertilite);
+   if (btn) btn.innerText = afficherFertilite ? '🌿 Fertilité : affichée' : '🌿 Fertilité : masquée';
+ }
+
+
 
     function selectionnerJour(iso) {
       dateSelectionnee = iso;
