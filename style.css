@@ -223,13 +223,12 @@ body.dark, body.access {
   margin-bottom: 16px;
 }
 
-
 /* =========================================================
-   FOND DÉGRADÉ DOUX PERMANENT (ASSORTI AU THÈME)
+   FOND DÉGRADÉ VISIBLE EN PERMANENCE (COMME LE SPLASH SCREEN)
    ========================================================= */
 html {
   min-height: 100%;
-  background: linear-gradient(155deg, var(--theme-clair) 0%, var(--theme-fond) 50%, var(--theme-clair) 100%);
+  background: linear-gradient(175deg, var(--theme) 0%, var(--theme-clair) 28%, var(--theme-fond) 100%);
   background-attachment: fixed;
 }
 
@@ -238,13 +237,17 @@ body {
   min-height: 100vh;
 }
 
-html:has(body.dark),
-html:has(body.access) {
-  background: var(--theme-fond);
+body.dark, body.access {
+  background: var(--theme-fond) !important;
 }
 
-.carte {
-  background: var(--carte-bg);
-  border: 1px solid var(--bordure);
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.06);
+.top-bar h1 {
+  color: #ffffff;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.25);
+}
+
+body.dark .top-bar h1,
+body.access .top-bar h1 {
+  color: var(--theme);
+  text-shadow: none;
 }
