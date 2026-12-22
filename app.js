@@ -385,12 +385,7 @@ metaTheme.setAttribute('content', accessMode ? '#ffffff' : t.p);
     }
 
 
-    function exporterDonnees() {
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(new Blob([JSON.stringify(db, null, 2)], { type: "application/json" }));
-      a.download = `cycle_${formatDateISO(new Date())}.json`;
-      a.click();
-    }
+   
 
     function importerDonnees(e) {
       const f = e.target.files[0];
@@ -738,3 +733,120 @@ metaTheme.setAttribute('content', accessMode ? '#ffffff' : t.p);
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('./sw.js');
     }
+
+    // =========================================================
+    // CODE PIN OPTIONNEL & SECOURS E-MAIL
+    // =========================================================
+    function rafraichirStatutPin() {
+      const pinActuel = localStorage.getItem('mon_cycle_pin');
+      const statutEl = document.getElementById('statut-pin');
+      const btnSuppr = document.getElementById('btn-supprimer-pin');
+      const btnMail = document.getElementById('btn-mail-pin');
+      if (!statutEl) return;
+
+      document.getElementById('input-email-pin').value = localStorage.getItem('mon_cycle_pin_email') || "";
+      document.getElementById('input-secours-pin').value = localStorage.getItem('mon_cycle_pin_secours') || "";
+
+      if (pinActuel) {
+        statutEl.innerText = "🔒 Activé (code à 4 chiffres actif)";
+        btnSuppr.style.display = "block";
+        btnMail.style.display = "block";
+      } else {
+        statutEl.innerText = "🔓 Désactivé (accès libre)";
+        btnSuppr.style.display = "none";
+        btnMail.style.display = "none";
+      }
+    }
+
+    function enregistrerPin() {
+      const val = document.getElementById('input-nouveau-pin').value.trim();
+      const email = document.getElementById('input-email-pin').value.trim();
+      const secours = document.getElementById('input-secours-pin').value.trim();
+      if (!/^\d{4}$/.test(val)) return alert("Veuillez saisir exactement 4 chiffres (ex : 1234).");
+
+      localStorage.setItem('mon_cycle_pin', val);
+      localStorage.setItem('mon_cycle_pin_email', email);
+      localStorage.setItem('mon_cycle_pin_secours', secours);
+      document.getElementById('input-nouveau-pin').value = "";
+      rafraichirStatutPin();
+
+      if (email && confirm("🔒 Code PIN enregistré ! Voulez-vous ouvrir votre messagerie maintenant pour vous l'envoyer en mémo par e-mail ?")) {
+        envoyerMemoPinMail();
+      } else {
+        alert("🔒 Code PIN enregistré !");
+      }
+    }
+
+    function envoyerMemoPinMail() {
+      const pin = localStorage.getItem('mon_cycle_pin');
+      const email = localStorage.getItem('mon_cycle_pin_email') || document.getElementById('input-email-pin').value.trim();
+      if (!pin) return;
+      const sujet = encodeURIComponent("Mémo confidentiel - Code PIN Mon Cycle Privé");
+      const corps = encodeURIComponent(`Bonjour,\n\nVoici votre code PIN de secours pour l'application Mon Cycle Privé : ${pin}\n\n(Conservez ce message dans un dossier privé.)`);
+      window.location.href = `mailto:${encodeURIComponent(email)}?subject=${sujet}&body=${corps}`;
+    }
+
+    function recupererPinOublie() {
+      const pin = localStorage.getItem('mon_cycle_pin');
+      const email = localStorage.getItem('mon_cycle_pin_email');
+      const secours = localStorage.getItem('mon_cycle_pin_secours');
+      if (secours) {
+        const rep = prompt("Saisissez votre mot-clé de secours pour afficher votre code PIN :");
+        if (rep !== null && rep.trim().toLowerCase() === secours.toLowerCase()) {
+          alert(`🔓 Votre code PIN est : ${pin}`);
+          return;
+        } else if (rep !== null) {
+          alert("Mot-clé incorrect.");
+        }
+      }
+      if (email) alert(`💡 Vérifiez votre boîte mail (${email}) : recherchez « Mémo confidentiel - Code PIN Mon Cycle Privé ».`);
+      else alert("Aucun mot-clé ni e-mail de secours n'avait été configuré.");
+    }
+
+    function desactiverPin() {
+      if (confirm("Voulez-vous vraiment désactiver le verrouillage par code PIN ?")) {
+        localStorage.removeItem('mon_cycle_pin');
+        localStorage.removeItem('mon_cycle_pin_email');
+        localStorage.removeItem('mon_cycle_pin_secours');
+        rafraichirStatutPin();
+        alert("🔓 Code PIN désactivé.");
+      }
+    }
+
+    function verifierPinSaisi(val) {
+      const pinSauve = localStorage.getItem('mon_cycle_pin');
+      const errEl = document.getElementById('erreur-pin');
+      if (val.length < 4) { errEl.innerText = ""; return; }
+      if (val === pinSauve) {
+        document.getElementById('ecran-verrouillage').style.display = 'none';
+        document.getElementById('input-verif-pin').value = "";
+        errEl.innerText = "";
+      } else {
+        errEl.innerText = "Code incorrect, réessayez.";
+        document.getElementById('input-verif-pin').value = "";
+      }
+    }
+
+    // =========================================================
+    // FERMETURE DU SPLASH SCREEN & NOTICE DE BIENVENUE
+    // =========================================================
+    function fermerBienvenue() {
+      localStorage.setItem('mon_cycle_bienvenue_vu', 'true');
+      document.getElementById('ecran-bienvenue')?.classList.remove('ouvert');
+    }
+
+    if (localStorage.getItem('mon_cycle_pin')) {
+      const lock = document.getElementById('ecran-verrouillage');
+      if (lock) lock.style.display = 'flex';
+    }
+
+    setTimeout(() => {
+      const splash = document.getElementById('splash-screen');
+      if (splash) {
+        splash.classList.add('cache');
+        setTimeout(() => splash.remove(), 650);
+      }
+      if (!localStorage.getItem('mon_cycle_bienvenue_vu')) {
+        document.getElementById('ecran-bienvenue')?.classList.add('ouvert');
+      }
+    }, 1500);
