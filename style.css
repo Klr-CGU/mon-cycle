@@ -223,49 +223,28 @@ body.dark, body.access {
   margin-bottom: 16px;
 }
 
+
 /* =========================================================
-   FOND AQUARELLE PERMANENT (VIA BODY::BEFORE)
+   FOND DÉGRADÉ DOUX PERMANENT (ASSORTI AU THÈME)
    ========================================================= */
+html {
+  min-height: 100%;
+  background: linear-gradient(155deg, var(--theme-clair) 0%, var(--theme-fond) 50%, var(--theme-clair) 100%);
+  background-attachment: fixed;
+}
+
 body {
+  background: transparent !important;
+  min-height: 100vh;
+}
+
+html:has(body.dark),
+html:has(body.access) {
   background: var(--theme-fond);
-  position: relative;
-}
-
-body::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 0;
-  background:
-    radial-gradient(circle at 12% 14%, color-mix(in srgb, var(--theme) 24%, transparent) 0%, transparent 52%),
-    radial-gradient(circle at 88% 82%, color-mix(in srgb, var(--theme) 22%, transparent) 0%, transparent 55%),
-    radial-gradient(circle at 75% 22%, color-mix(in srgb, var(--theme-clair) 85%, transparent) 0%, transparent 45%);
-}
-
-body.dark::before {
-  background:
-    radial-gradient(circle at 15% 15%, color-mix(in srgb, var(--theme) 18%, transparent) 0%, transparent 50%),
-    radial-gradient(circle at 85% 80%, color-mix(in srgb, var(--theme) 14%, transparent) 0%, transparent 52%);
-}
-
-body.access::before {
-  display: none;
-}
-
-.top-bar, #vue-principale, #page-profil, #page-securite, #page-export, #page-apropos, #page-aide {
-  position: relative;
-  z-index: 1;
 }
 
 .carte {
-  background: color-mix(in srgb, var(--carte-bg) 86%, transparent);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  border: 1px solid color-mix(in srgb, var(--theme) 22%, var(--bordure));
-}
-
-body.access .carte {
-  background: #ffffff;
-  backdrop-filter: none;
+  background: var(--carte-bg);
+  border: 1px solid var(--bordure);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.06);
 }
