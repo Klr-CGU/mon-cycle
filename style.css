@@ -1,3 +1,10 @@
+@font-face {
+  font-family: 'Lora';
+  src: url('lora.ttf') format('truetype');
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
 
     :root {
       --theme: #d88c9a; --theme-clair: #fbeff1; --theme-fond: #fff8f9;
@@ -214,4 +221,40 @@ body.dark, body.access {
   grid-template-columns: 1fr 1fr;
   gap: 10px;
   margin-bottom: 16px;
+}
+
+
+/* =========================================================
+   FOND AQUARELLE LUMINEUX & CARTES GIVRÉES
+   ========================================================= */
+body {
+  background-color: var(--theme-fond);
+  background-image:
+    radial-gradient(circle at 12% 15%, color-mix(in srgb, var(--theme) 16%, transparent) 0%, transparent 48%),
+    radial-gradient(circle at 88% 78%, color-mix(in srgb, var(--theme) 14%, transparent) 0%, transparent 52%),
+    linear-gradient(165deg, var(--theme-fond) 0%, var(--theme-clair) 100%);
+  background-attachment: fixed;
+}
+
+body.dark {
+  background-image:
+    radial-gradient(circle at 15% 15%, color-mix(in srgb, var(--theme) 14%, transparent) 0%, transparent 45%),
+    radial-gradient(circle at 85% 80%, color-mix(in srgb, var(--theme) 10%, transparent) 0%, transparent 50%),
+    none;
+}
+
+body.access {
+  background-image: none !important;
+}
+
+.carte {
+  background: color-mix(in srgb, var(--carte-bg) 88%, transparent);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid color-mix(in srgb, var(--theme) 18%, var(--bordure));
+}
+
+body.access .carte {
+  background: #ffffff;
+  backdrop-filter: none;
 }
