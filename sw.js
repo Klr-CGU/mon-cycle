@@ -1,5 +1,5 @@
-const CACHE_NAME = 'mon-cycle-network-first-v3';
-const FICHIERS = ['./', './index.html', './manifest.json', './icon.png'];
+const CACHE_NAME = 'mon-cycle-network-first-v5';
+const FICHIERS = ['./', './index.html', './style.css', './app.js', './manifest.json', './cycle-icon.png', './icon.png'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(FICHIERS)));
@@ -27,6 +27,6 @@ self.addEventListener('fetch', (e) => {
         }
         return networkResponse;
       })
-      .catch(() => caches.match(e.request))
+      .catch(() => caches.match(e.request, { ignoreSearch: true }))
   );
 });

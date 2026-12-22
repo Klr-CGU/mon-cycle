@@ -124,7 +124,7 @@ metaTheme.setAttribute('content', accessMode ? '#ffffff' : t.p);
       }
       let durees = [];
       for (let i = 1; i < debutsCycles.length; i++) {
-        const d = Math.round((parseDateLocale(joursRegles[i]) - parseDateLocale(joursRegles[i - 1])) / 86400000);
+      const d = Math.round((parseDateLocale(debutsCycles[i]) - parseDateLocale(debutsCycles[i - 1])) / 86400000);
         if (d >= 18 && d <= 45) durees.push(d);
       }
       const moyenne = durees.length > 0 ? Math.round(durees.reduce((a, b) => a + b, 0) / durees.length) : 28;
@@ -538,14 +538,17 @@ metaTheme.setAttribute('content', accessMode ? '#ffffff' : t.p);
       m.style.display = m.style.display === 'block' ? 'none' : 'block';
     }
 
-    function ouvrirPage(pageId) {
+        function ouvrirPage(pageId) {
       document.getElementById('menu-profil-dropdown').style.display = 'none';
       document.getElementById('vue-principale').style.display = 'none';
       document.getElementById('page-profil').style.display = 'none';
+      document.getElementById('page-securite').style.display = 'none';
       document.getElementById('page-export').style.display = 'none';
       document.getElementById('page-apropos').style.display = 'none';
       document.getElementById('page-aide').style.display = 'none';
       document.getElementById(pageId).style.display = 'block';
+
+      if (pageId === 'page-securite') rafraichirStatutPin();
 
       if (pageId === 'page-profil') {
         document.getElementById('profil-age').value = profil.age || "";
@@ -559,11 +562,13 @@ metaTheme.setAttribute('content', accessMode ? '#ffffff' : t.p);
 
     function retourAccueil() {
       document.getElementById('page-profil').style.display = 'none';
+      document.getElementById('page-securite').style.display = 'none';
       document.getElementById('page-export').style.display = 'none';
       document.getElementById('page-apropos').style.display = 'none';
       document.getElementById('page-aide').style.display = 'none';
       document.getElementById('vue-principale').style.display = 'block';
     }
+
 
     function sauverProfil() {
       profil = {
