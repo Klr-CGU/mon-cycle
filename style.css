@@ -253,7 +253,7 @@ body.access .top-bar h1 {
 }
 
 /* =========================================================
-   MOTIF BOTANIQUE SUBTIL EN ARRIÈRE-PLAN (100 % CSS / SVG)
+   MOTIF BOTANIQUE SUBTIL EN ARRIÈRE-PLAN (100 % LOCAL / SVG)
    ========================================================= */
 body::before {
   content: "";
