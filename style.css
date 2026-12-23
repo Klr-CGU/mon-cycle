@@ -252,17 +252,18 @@ body.access .top-bar h1 {
   text-shadow: none;
 }
 
+
 /* =========================================================
-   MOTIF BOTANIQUE SUBTIL EN ARRIÈRE-PLAN (100 % LOCAL / SVG)
+   MOTIF BOTANIQUE SUBTIL EN ARRIÈRE-PLAN (VIA MOTIF.SVG)
    ========================================================= */
 body::before {
   content: "";
   position: fixed;
   inset: 0;
   pointer-events: none;
-  z-index: -1;
+  z-index: 0;
   opacity: 0.14;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://w3.org' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke='%23000000' stroke-width='1.1' stroke-linecap='round'%3E%3Cpath d='M25 95 C25 65, 45 45, 45 20'/%3E%3Cpath d='M32 72 C18 68, 16 55, 28 52 C35 58, 35 66, 32 72 Z'/%3E%3Cpath d='M38 52 C52 48, 54 35, 42 32 C35 38, 35 46, 38 52 Z'/%3E%3Cpath d='M85 105 C85 80, 98 65, 98 42'/%3E%3Cpath d='M90 84 C76 80, 75 68, 86 65 C93 70, 93 78, 90 84 Z'/%3E%3Ccircle cx='68' cy='25' r='1.5' fill='%23000000'/%3E%3Ccircle cx='15' cy='25' r='1.2' fill='%23000000'/%3E%3C/g%3E%3C/svg%3E");
+  background-image: url("./motif.svg");
   background-size: 130px 130px;
 }
 
@@ -273,4 +274,9 @@ body.dark::before {
 
 body.access::before {
   display: none;
+}
+
+.top-bar, #vue-principale, #page-profil, #page-securite, #page-export, #page-apropos, #page-aide {
+  position: relative;
+  z-index: 1;
 }

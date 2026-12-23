@@ -1,5 +1,5 @@
-const CACHE_NAME = 'mon-cycle-network-first-v9';
-const FICHIERS = ['./', './index.html', './style.css', './app.js', './manifest.json', './cycle-icon.png', './icon.png', './lora.ttf'];
+const CACHE_NAME = 'mon-cycle-network-first-v10';
+const FICHIERS = ['./', './index.html', './motig.svg', './style.css', './app.js', './manifest.json', './cycle-icon.png', './icon.png', './lora.ttf'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(FICHIERS)));
