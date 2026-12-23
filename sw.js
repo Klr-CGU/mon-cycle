@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mon-cycle-network-first-v8';
+const CACHE_NAME = 'mon-cycle-network-first-v9';
 const FICHIERS = ['./', './index.html', './style.css', './app.js', './manifest.json', './cycle-icon.png', './icon.png', './lora.ttf'];
 
 self.addEventListener('install', (e) => {
